@@ -1,66 +1,199 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# I Want Control
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive personal finance and freelance management application built with **Laravel 12**, **Vue 3**, **Inertia.js**, and **TypeScript**.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Income tracking** — record and categorize all revenue sources
+- **Expense management** — track outgoings by category and payment method
+- **Investment portfolio** — monitor and manage investment entries
+- **Freelance hour control** — log project activities, track hours worked, and calculate receivables based on hourly rates
+- **Financial dashboard** — consolidated overview with charts (ApexCharts) across all modules
+- **Settings** — manage payment methods, investment types, and project configurations
+- **Data export** — export financial data for reporting
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Layer | Technology |
+|-------|-----------|
+| Backend | Laravel 12 (PHP 8.2+) |
+| Frontend | Vue 3 + Inertia.js 2.0 + TypeScript 5.6 |
+| Build tool | Vite 6 |
+| Styling | Tailwind CSS 3.4 + Flowbite |
+| Database | MySQL 8.0 |
+| Authentication | Laravel Sanctum |
+| Charts | ApexCharts |
+| Dev environment | Laravel Sail (Docker) |
 
-## Learning Laravel
+## Requirements
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Docker + Docker Compose (for Laravel Sail)
+- PHP 8.2+ (if running outside Sail)
+- Node.js 20+
+- Composer 2
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Getting Started
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 1. Clone and install dependencies
 
-## Laravel Sponsors
+```bash
+git clone <repository-url>
+cd i-want-control
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+composer install
+npm install
+```
 
-### Premium Partners
+### 2. Configure environment
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+Edit `.env` and set your `APP_NAME`, `DB_*` credentials, and any other values.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Start Docker services (Laravel Sail)
 
-## Code of Conduct
+```bash
+./vendor/bin/sail up -d
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+This starts:
+- **MySQL 8.0** on port `3306` (forwarded via `FORWARD_DB_PORT`)
+- **Mailpit** on port `8025` (email testing UI) and `1025` (SMTP)
+- **Laravel app** (PHP 8.5) on port `80`
 
-## Security Vulnerabilities
+### 4. Run migrations
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan migrate
+```
 
-## License
+### 5. Start the development server
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+composer dev
+```
+
+This runs concurrently:
+- `php artisan queue:listen --tries=1`
+- `php artisan pail --timeout=0` (log viewer)
+- `npm run dev` (Vite HMR)
+
+The app is available at `http://localhost`.
+
+## Development Commands
+
+### Testing
+
+All features must be covered by tests. The project uses **Pest 4.0**.
+
+```bash
+php artisan test                                         # Run all tests
+./vendor/bin/pest tests/Feature/SomeTest.php             # Single test file
+./vendor/bin/pest --filter="test name"                   # Single test by name
+./vendor/bin/pest tests/Unit                             # Unit suite only
+./vendor/bin/pest tests/Feature                          # Feature suite only
+```
+
+Test environment uses SQLite in-memory, array cache, sync queue, and array sessions — no Docker needed for tests.
+
+### Code Quality
+
+```bash
+php artisan pint                # Fix PHP code style (PSR-12 + project rules)
+php artisan stan                # Static analysis — PHPStan level 6 via Larastan
+php artisan rector-dry-run      # Preview automated refactoring suggestions
+php artisan rector              # Apply Rector refactoring
+npm run lint                    # ESLint auto-fix for resources/js/**
+npm run format                  # Prettier format (JS, TS, Vue, CSS)
+```
+
+### Build
+
+```bash
+npm run build                   # TypeScript check + Vite production build
+```
+
+## Git Workflow
+
+### Hooks
+
+Git hooks live in `.githooks/` and are activated automatically on `composer install`:
+
+**pre-push** — runs the full quality gate before any push:
+1. PHPStan static analysis
+2. Pint style check
+3. Rector dry-run
+4. Pest test suite
+
+All steps must pass. A failing push means fixing the issue locally first.
+
+**commit-msg** — enforces semantic commit messages. Every commit must start with one of:
+
+```
+feat:     New feature
+fix:      Bug fix
+refactor: Code restructuring without behavior change
+test:     Adding or updating tests
+chore:    Build process, dependencies, tooling
+docs:     Documentation changes
+style:    Formatting only
+perf:     Performance improvement
+ci:       CI/CD changes
+build:    Build system changes
+revert:   Revert a previous commit
+```
+
+## Architecture
+
+The app follows **domain-driven design** — each feature lives in its own module under `app/{Domain}/`:
+
+```
+app/
+├── Auth/
+├── Common/         # Shared base classes, helpers, middleware
+├── Dashboard/
+├── Expense/        # Expenses, payment methods, categories
+├── Project/        # Projects and activity postings (freelance)
+└── User/
+```
+
+Each domain contains its own controllers, models, services, repositories, form requests, API resources, service provider, and route file. Routes are registered in `bootstrap/app.php` — there is no `routes/web.php`.
+
+### Shared Helpers (globally available, no import needed)
+
+| Helper | Location |
+|--------|----------|
+| `logged_in_user_id()` | `app/User/Helpers/LoggedInUserHelper.php` |
+| `convert_to_cents()`, `convert_to_decimal()`, `calculate_total_receivable()` | `app/Common/Helpers/MonetaryHelper.php` |
+| `calculate_duration()`, `add_up_times()`, `subtract_times()` | `app/Common/Helpers/DateTimeHelper.php` |
+
+### Frontend
+
+Inertia.js connects Laravel controllers directly to Vue page components. Each route renders a component from `resources/js/Pages/`. The default layout (`AuthenticatedLayout.vue`) wraps all authenticated pages with sidebar navigation, dark mode support, and toast notifications.
+
+```
+resources/js/
+├── Pages/          # One component per route (mirrors backend routes)
+├── Components/     # Shared UI components (tables, modals, inputs, badges)
+├── Composables/    # Vue 3 state logic (useToast, useFetch, useFormFetch, etc.)
+├── Layouts/        # Page wrappers
+└── Types/          # TypeScript definitions
+```
+
+## Tooling Reference
+
+| Tool | Config | Purpose |
+|------|--------|---------|
+| Pest | `tests/Pest.php` | PHP testing framework |
+| PHPStan + Larastan | `phpstan.neon` | Static analysis (level 6) |
+| Laravel Pint | `pint.json` | PHP code style (PSR-12 + strict types) |
+| Rector | `rector.php` | Automated PHP refactoring |
+| ESLint | `eslint.config.js` | Vue + TypeScript linting |
+| Prettier | `.prettierrc` | Frontend code formatting |
+| Laravel Sail | `docker-compose.yml` | Docker dev environment |
+| Mailpit | via Sail | Email testing UI at `http://localhost:8025` |
+| Log Viewer | via `opcodesio/log-viewer` | In-app log browser |
+| LaraDumps | dev only | Debug dump viewer |
